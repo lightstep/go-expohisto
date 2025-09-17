@@ -752,6 +752,17 @@ func TestZeroCountByIncr(t *testing.T) {
 	requireEqual(t, h1, h2)
 }
 
+// Tests that the maxScale option is respected
+func TestMaxScale(t *testing.T) {
+	agg := NewFloat64(NewConfig(WithMaxScale(0)))
+	agg.Update(4)
+	agg.Update(1)
+
+	require.Equal(t, int32(-1), agg.Positive().Offset())
+	require.Equal(t, int32(0), agg.Scale())
+	require.Equal(t, []uint64{1, 0, 1}, getCounts(agg.Positive()))
+}
+
 // Benchmarks the Update() function for values in the range [1,2).
 func BenchmarkLinear(b *testing.B) {
 	src := rand.NewSource(77777677777)
